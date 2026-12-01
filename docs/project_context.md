@@ -193,6 +193,9 @@ the Bagnon Consolidator addon.
   write-only fields, cascading unused locale keys, stale `types.lua` stubs,
   stale test mocks, and obsolete `ADDON` namespace locals across `core/`,
   `ui/`, `locales/`, `tests/`, `types.lua`, and `.agents/rules/`.
+- Updated `libs/libItemMove` submodule to `8594a25` (fixing `libItemMove#17`
+  zero-value return handling in timeout logging) and prepared v1.2.2 patch
+  release notes in `CHANGELOG.md`.
 
 ## Release Workflow Guide
 

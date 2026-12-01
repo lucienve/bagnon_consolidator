@@ -1,5 +1,19 @@
 # Bagnon Consolidator Release Notes
 
+## v1.2.2
+
+### Bugfixes
+
+* **Submodule Update:** Updated embedded `LibItemMove-1.0` submodule to
+  `8594a25`, fixing a coroutine error (`bad argument #1 to 'tostring'`) during
+  move timeout logging when WoW APIs return zero values (such as when moving
+  items to the guild bank).
+
+### Improvements
+
+* **Code Cleanup:** Removed dead code, unused locale keys, and stale internal
+  definitions.
+
 ## v1.2.1
 
 ### Improvements
