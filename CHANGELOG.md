@@ -1,5 +1,12 @@
 # Bagnon Consolidator Release Notes
 
+## v1.2.3
+
+### Improvements
+
+* **Retail Interface Update:** Updated Retail interface metadata to `120107`
+  (Midnight 12.1.7).
+
 ## v1.2.2
 
 ### Bugfixes

@@ -196,6 +196,8 @@ the Bagnon Consolidator addon.
 - Updated `libs/libItemMove` submodule to `8594a25` (fixing `libItemMove#17`
   zero-value return handling in timeout logging) and prepared v1.2.2 patch
   release notes in `CHANGELOG.md`.
+- Updated Retail interface metadata in `Bagnon_Consolidator.toc` and prepared
+  v1.2.3 patch release notes in `CHANGELOG.md`.
 
 ## Release Workflow Guide
 
