@@ -210,6 +210,8 @@ the Bagnon Consolidator addon.
   `CHANGELOG.md`.
 - Synced embedded `libs/libItemMove` submodule to `871c40e` to update its Retail
   TOC interface metadata.
+- Synced embedded `libs/libItemMove` submodule to `205b261` to include updated
+  bank tab documentation and tests.
 
 ## Release Workflow Guide
 
