@@ -41,6 +41,8 @@ L["Consolidation is already in progress."] = true
 L["Consolidation complete."] = true
 L["Consolidation stopped: %s"] = true
 L["No items need consolidation."] = true
+L["Bagnon %s detected. Please update Bagnon to 12.1.20 or newer to display the Consolidate button."] = true
+L["Please update Bagnon to 12.1.20 or newer to display the Consolidate button."] = true
 
 -- Conflict & Ignore Reasons
 L["Present in both Personal Bank and Guild Bank"] = true

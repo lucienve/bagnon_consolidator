@@ -41,6 +41,8 @@ L["Consolidation is already in progress."] = "整合正在進行中。"
 L["Consolidation complete."] = "整合完成。"
 L["Consolidation stopped: %s"] = "整合已停止：%s"
 L["No items need consolidation."] = "沒有需要整合的物品。"
+L["Bagnon %s detected. Please update Bagnon to 12.1.20 or newer to display the Consolidate button."] = "偵測到 Bagnon %s。請將 Bagnon 更新至 12.1.20 或更新版本以顯示整合按鈕。"
+L["Please update Bagnon to 12.1.20 or newer to display the Consolidate button."] = "請將 Bagnon 更新至 12.1.20 或更新版本以顯示整合按鈕。"
 
 -- Conflict & Ignore Reasons
 L["Present in both Personal Bank and Guild Bank"] = "同時存在於個人銀行與公會銀行"

@@ -209,6 +209,8 @@ local mockItemDB = {
 }
 
 local mockLibraries = {}
+---@type string|nil
+local mockBagnonVersion = "12.1.20"
 _G.LibStub = function(major)
 	if major == 'C_Everywhere' then
 		return {
@@ -221,6 +223,14 @@ _G.LibStub = function(major)
 					return nil
 				end,
 				GetItemIconByID = function(id) return 134400 end,
+			},
+			AddOns = {
+				GetAddOnMetadata = function(addon, field)
+					if addon == "Bagnon" and field == "Version" then
+						return mockBagnonVersion
+					end
+					return nil
+				end,
 			},
 		}
 	elseif major == 'LibItemMove-1.0' then
@@ -279,7 +289,7 @@ Addon.Tipped = {
 
 local mockInventorySlots = {}
 Addon.Inventory = {
-	GetExtraButtons = function(self) return {} end,
+	MenuButtons = {},
 	GetWidget = function(self, name) return { name = name } end,
 	NumSlots = function(self, bag)
 		return (mockInventorySlots[bag] and #mockInventorySlots[bag]) or 0
@@ -1921,6 +1931,125 @@ do
 	Addon.Viewer = prevViewer
 
 	print("[PASS] Test 17: Viewer Escape Key Registration (UISpecialFrames) (#4)")
+end
+
+-- ----------------------------------------------------
+-- Test 18: Inventory MenuButtons Registration & Outdated Bagnon Warning
+-- ----------------------------------------------------
+do
+	local function copyArray(tbl)
+		if not tbl then return nil end
+		local copy = {}
+		for i, v in ipairs(tbl) do
+			copy[i] = v
+		end
+		return copy
+	end
+
+	local function findMessage(messages, startIdx, expected)
+		for i = startIdx + 1, #messages do
+			if messages[i]:find(expected, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- 18a: Modern Bagnon 12.1.20+ registers factory on Addon.Inventory.MenuButtons
+	assertTrue(type(Addon.Inventory.MenuButtons) == "table", "Test 18a MenuButtons table present")
+	assertEqual(#Addon.Inventory.MenuButtons, 1, "Test 18a exactly one MenuButtons entry registered")
+	assertEqual(type(Addon.Inventory.MenuButtons[1]), "function", "Test 18a MenuButtons entry is a factory function")
+	assertEqual(Addon.Inventory.GetExtraButtons, nil, "Test 18a GetExtraButtons hook removed")
+	local widget = Addon.Inventory.MenuButtons[1](Addon.Inventory)
+	assertTrue(widget ~= nil and widget.name == "ConsolidateButton", "Test 18a factory returns ConsolidateButton widget")
+
+	-- Save state before reloading ui/button.lua under simulated outdated Bagnon
+	local prevMenuButtons = Addon.Inventory.MenuButtons
+	local prevConsolidateButton = Addon.ConsolidateButton
+	local prevIsLoggedIn = _G["IsLoggedIn"]
+	local prevBagnonVersion = mockBagnonVersion
+	local prevPlayerLoginListeners = copyArray(registeredEvents["PLAYER_LOGIN"])
+	local prevEventFramesLen = #eventFrames
+	local chatMessages = (DEFAULT_CHAT_FRAME --[[@as { messages: string[] }]]).messages
+
+	local function resetPlayerLoginListeners()
+		registeredEvents["PLAYER_LOGIN"] = {}
+	end
+
+	local function firePlayerLogin()
+		local listeners = copyArray(registeredEvents["PLAYER_LOGIN"]) or {}
+		for _, f in ipairs(listeners) do
+			local onEvent = f:GetScript("OnEvent")
+			if onEvent then
+				onEvent(f, "PLAYER_LOGIN")
+			end
+		end
+	end
+
+	-- 18b: Outdated Bagnon (< 12.1.20), version known, pre-login
+	local mockLoggedIn = false
+	Addon.Inventory.MenuButtons = nil
+	_G["IsLoggedIn"] = function() return mockLoggedIn end
+	mockBagnonVersion = "12.1.19"
+	resetPlayerLoginListeners()
+	local msgStart = #chatMessages
+
+	loadAddonFile("ui/button.lua")
+	assertEqual(#registeredEvents["PLAYER_LOGIN"], 1, "Test 18b registered PLAYER_LOGIN listener")
+	assertFalse(findMessage(chatMessages, msgStart, "12.1.19"), "Test 18b warning deferred until PLAYER_LOGIN")
+
+	firePlayerLogin()
+	assertTrue(
+		findMessage(chatMessages, msgStart, "Bagnon 12.1.19 detected. Please update Bagnon to 12.1.20 or newer to display the Consolidate button."),
+		"Test 18b printed versioned upgrade warning on PLAYER_LOGIN"
+	)
+	assertEqual(#registeredEvents["PLAYER_LOGIN"], 0, "Test 18b PLAYER_LOGIN listener unregistered after firing")
+
+	-- 18c: Outdated Bagnon, nil and empty-string version metadata, pre-login
+	for _, case in ipairs({ { label = "nil", value = nil }, { label = "empty", value = "" } }) do
+		mockBagnonVersion = case.value
+		resetPlayerLoginListeners()
+		msgStart = #chatMessages
+
+		loadAddonFile("ui/button.lua")
+		assertEqual(#registeredEvents["PLAYER_LOGIN"], 1, "Test 18c (" .. case.label .. ") registered PLAYER_LOGIN listener")
+
+		firePlayerLogin()
+		assertTrue(
+			findMessage(chatMessages, msgStart, "Please update Bagnon to 12.1.20 or newer to display the Consolidate button."),
+			"Test 18c (" .. case.label .. ") printed unversioned fallback warning"
+		)
+		assertFalse(
+			findMessage(chatMessages, msgStart, "detected."),
+			"Test 18c (" .. case.label .. ") did not include empty detected prefix"
+		)
+		assertEqual(#registeredEvents["PLAYER_LOGIN"], 0, "Test 18c (" .. case.label .. ") PLAYER_LOGIN listener unregistered")
+	end
+
+	-- 18d: Outdated Bagnon, already logged in (post-login)
+	mockLoggedIn = true
+	mockBagnonVersion = "12.1.19"
+	resetPlayerLoginListeners()
+	msgStart = #chatMessages
+
+	loadAddonFile("ui/button.lua")
+	assertEqual(#registeredEvents["PLAYER_LOGIN"], 0, "Test 18d no PLAYER_LOGIN listener registered when already logged in")
+	assertTrue(
+		findMessage(chatMessages, msgStart, "Bagnon 12.1.19 detected. Please update Bagnon to 12.1.20 or newer to display the Consolidate button."),
+		"Test 18d printed versioned upgrade warning immediately"
+	)
+
+	-- Teardown: restore mutated state
+	for i = #eventFrames, prevEventFramesLen + 1, -1 do
+		table.remove(eventFrames, i)
+	end
+	registeredEvents["PLAYER_LOGIN"] = prevPlayerLoginListeners
+	mockBagnonVersion = prevBagnonVersion
+	_G["IsLoggedIn"] = prevIsLoggedIn
+	Addon.ConsolidateButton = prevConsolidateButton
+	Addon.Inventory.MenuButtons = prevMenuButtons
+
+	print("[PASS] Test 18: Inventory MenuButtons Registration & Outdated Bagnon Warning")
 end
 
 print(string.format("\n=== ALL %d UNIT TESTS PASSED SUCCESSFULLY! ===", numPassed))

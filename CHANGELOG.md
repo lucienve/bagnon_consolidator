@@ -1,5 +1,16 @@
 # Bagnon Consolidator Release Notes
 
+## v1.2.4
+
+### Bugfixes
+
+* **Bagnon 12.1.20+ Compatibility:** Migrated Consolidate (`+`) button
+  registration from the removed `GetExtraButtons()` hook to Bagnon `12.1.20`'s
+  `MenuButtons` API so the button appears again across all WoW flavors.
+* **Outdated Bagnon Warning:** Added a localized chat warning prompting users to
+  update Bagnon to `12.1.20` or newer when an older incompatible version is
+  detected.
+
 ## v1.2.3
 
 ### Improvements

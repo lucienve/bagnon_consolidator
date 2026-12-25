@@ -41,6 +41,8 @@ L["Consolidation is already in progress."] = "Konsolidierung läuft bereits."
 L["Consolidation complete."] = "Konsolidierung abgeschlossen."
 L["Consolidation stopped: %s"] = "Konsolidierung gestoppt: %s"
 L["No items need consolidation."] = "Keine Gegenstände erfordern eine Konsolidierung."
+L["Bagnon %s detected. Please update Bagnon to 12.1.20 or newer to display the Consolidate button."] = "Bagnon %s erkannt. Bitte aktualisiert Bagnon auf Version 12.1.20 oder neuer, um die Konsolidieren-Schaltfläche anzuzeigen."
+L["Please update Bagnon to 12.1.20 or newer to display the Consolidate button."] = "Bitte aktualisiert Bagnon auf Version 12.1.20 oder neuer, um die Konsolidieren-Schaltfläche anzuzeigen."
 
 -- Conflict & Ignore Reasons
 L["Present in both Personal Bank and Guild Bank"] = "Sowohl in der persönlichen Bank als auch in der Gildenbank vorhanden"

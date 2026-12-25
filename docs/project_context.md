@@ -7,9 +7,12 @@ the Bagnon Consolidator addon.
 
 1. **Addon Style**: Developed as a self-contained addon named
    `Bagnon_Consolidator` located at the root of the repository.
-2. **UI Integration**: Implemented by hook-overriding
-   `Bagnon.Inventory.GetExtraButtons()` at runtime to insert a custom button
-   into the backpack frame.
+2. **UI Integration**: Registers a widget factory on
+   `Bagnon.Inventory.MenuButtons` (Bagnon `12.1.20+`) to insert the custom
+   Consolidate button into the backpack frame header. If `MenuButtons` is
+   absent on an older Bagnon release, logs a localized upgrade warning on
+   login (or immediately when loaded post-login) without installing legacy
+   hooks.
 3. **Loading Manifest**: Uses `Bagnon_Consolidator.toc` to load `main.xml`,
    which loads `libs/libItemMove/libItemMove.xml`,
    `libs/AceLocale-3.0/AceLocale-3.0.xml`, and `locales/locales.xml`, followed
@@ -31,10 +34,11 @@ the Bagnon Consolidator addon.
    `KEYRING_CONTAINER` → `-2`) during inventory scans to avoid scanning keyring
    slots and prevent colliding with `-2` (`Characterbanktab`) on modern clients.
 9. **Cross-Flavor Item API & Fallback Usage**: Uses `LibStub('C_Everywhere')`
-   (`C.C_Item.GetItemInfo`, `C.C_Item.GetItemIconByID`) for item lookups and
-   icons across flavors, delegating container scanning/movement to
-   `LibItemMove-1.0` and falling back to `C_Container.GetContainerItemInfo` only
-   for `item.isBound` in `IsItemSoulbound()` when `Bagnon` omits it.
+   (`C.C_Item.GetItemInfo`, `C.C_Item.GetItemIconByID`,
+   `C.AddOns.GetAddOnMetadata`) for item lookups, icons, and addon metadata
+   across flavors, delegating container scanning/movement to `LibItemMove-1.0`
+   and falling back to `C_Container.GetContainerItemInfo` only for
+   `item.isBound` in `IsItemSoulbound()` when `Bagnon` omits it.
 10. **Library Move Engine**: Fully delegates transaction scheduling, slot
     pairing, cursor safety check, item split commands, lock check retries, and
     event-driven transaction verification to `LibItemMove-1.0`.
@@ -198,6 +202,12 @@ the Bagnon Consolidator addon.
   release notes in `CHANGELOG.md`.
 - Updated Retail interface metadata in `Bagnon_Consolidator.toc` and prepared
   v1.2.3 patch release notes in `CHANGELOG.md`.
+- Migrated Consolidate button registration from removed `GetExtraButtons()` to
+  Bagnon `12.1.20+` `Addon.Inventory.MenuButtons`, added a localized runtime
+  upgrade warning for older Bagnon versions (`ui/button.lua`, `locales/*.lua`),
+  updated `types.lua` and `tests/test_consolidator.lua` (Test 18), updated
+  `README.md` and `docs/`, and prepared v1.2.4 patch release notes in
+  `CHANGELOG.md`.
 
 ## Release Workflow Guide
 

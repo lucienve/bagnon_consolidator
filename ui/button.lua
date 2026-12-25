@@ -6,6 +6,7 @@
 
 ---@type BagnonAddon
 local Addon = _G[(...):match('[^_]+')]
+local C = LibStub('C_Everywhere') --[[@as C_Everywhere]]
 local LibItemMove = LibStub('LibItemMove-1.0') --[[@as LibItemMove]]
 local L = Addon.L or LibStub('AceLocale-3.0'):GetLocale('Bagnon_Consolidator')
 
@@ -97,12 +98,38 @@ function ConsolidateButton:OnClick(button)
 	Addon.Print(L["Bank or Guild Bank must be open and active."])
 end
 
--- Hook into Bagnon's Extra Buttons list
-local origGetExtraButtons = Addon.Inventory.GetExtraButtons
-function Addon.Inventory:GetExtraButtons()
-	local buttons = origGetExtraButtons and origGetExtraButtons(self) or {}
-	tinsert(buttons, self:GetWidget('ConsolidateButton'))
-	return buttons
-end
-
 Addon.ConsolidateButton = ConsolidateButton
+
+-- Register on Bagnon's Inventory MenuButtons list (Bagnon 12.1.20+)
+if Addon.Inventory and type(Addon.Inventory.MenuButtons) == "table" then
+	tinsert(Addon.Inventory.MenuButtons, function(f)
+		return f:GetWidget('ConsolidateButton')
+	end)
+else
+	local getMetadata = C and C.AddOns and C.AddOns.GetAddOnMetadata
+	local version
+	if type(getMetadata) == "function" then
+		version = getMetadata("Bagnon", "Version")
+	end
+
+	local function printUpgradeWarning()
+		if version and version ~= "" then
+			Addon.Print(string.format(L["Bagnon %s detected. Please update Bagnon to 12.1.20 or newer to display the Consolidate button."], version))
+		else
+			Addon.Print(L["Please update Bagnon to 12.1.20 or newer to display the Consolidate button."])
+		end
+	end
+
+	if IsLoggedIn and IsLoggedIn() then
+		printUpgradeWarning()
+	else
+		local warnFrame = CreateFrame("Frame")
+		warnFrame:RegisterEvent("PLAYER_LOGIN")
+		---@param self Frame
+		---@param event "PLAYER_LOGIN"
+		warnFrame:SetScript("OnEvent", function(self, event)
+			printUpgradeWarning()
+			self:UnregisterEvent("PLAYER_LOGIN")
+		end)
+	end
+end

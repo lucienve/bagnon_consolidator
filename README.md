@@ -38,7 +38,7 @@ or guild bank based on how your bank is already organized.
 
 ### Prerequisites
 
-- **Bagnon** must be installed and active.
+- **Bagnon** (12.1.20 or newer) must be installed and active.
 
 ### Manual Installation
 

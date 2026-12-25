@@ -97,8 +97,12 @@ function LibStub:__call(major) end
 ---@field GetItemInfo fun(item: string|number): string|nil, string|nil, number|nil, number|nil, number|nil, string|nil, string|nil, number|nil, string|nil, string|number|nil
 ---@field GetItemIconByID fun(item: string|number): number|nil
 
+---@class C_Everywhere_AddOns
+---@field GetAddOnMetadata (fun(addon: string|number, field: string): string|nil)|boolean|nil
+
 ---@class C_Everywhere
 ---@field C_Item C_Everywhere_Item
+---@field AddOns C_Everywhere_AddOns|nil
 
 ---@class LibItemMove
 ---@field Debug boolean|nil
@@ -192,9 +196,8 @@ function BagnonFrame:Super(class) end
 ---@field items table<number, string>|nil
 
 ---@class BagnonInventory
+---@field MenuButtons (fun(frame: BagnonInventory): any)[]|nil
 local BagnonInventory = {}
----@return Button[]|nil
-function BagnonInventory:GetExtraButtons() end
 ---@param name string
 ---@return any
 function BagnonInventory:GetWidget(name) end

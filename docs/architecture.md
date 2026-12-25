@@ -85,21 +85,24 @@ bagnon_consolidator/
 
 ## 3. UI Hooks & Integration (`ui/button.lua`)
 
-The addon hooks into Bagnon's frame instantiation lifecycle at runtime by
-overriding the subclass method:
+The addon registers its button directly on Bagnon's declarative `MenuButtons`
+factory list (introduced in Bagnon `12.1.20`):
 
 ```lua
-local origGetExtraButtons = Addon.Inventory.GetExtraButtons
-function Addon.Inventory:GetExtraButtons()
-    local buttons = origGetExtraButtons and origGetExtraButtons(self) or {}
-    tinsert(buttons, self:GetWidget('ConsolidateButton'))
-    return buttons
+if Addon.Inventory and type(Addon.Inventory.MenuButtons) == "table" then
+    tinsert(Addon.Inventory.MenuButtons, function(f)
+        return f:GetWidget('ConsolidateButton')
+    end)
 end
 ```
 
-* `self:GetWidget('ConsolidateButton')` automatically looks up the global
+* `f:GetWidget('ConsolidateButton')` automatically looks up the global
   namespace `Addon.ConsolidateButton`, instantiates the button, and caches it
   on the frame.
+* If `Addon.Inventory.MenuButtons` is absent (older Bagnon `< 12.1.20`), the
+  addon queries `C.AddOns.GetAddOnMetadata("Bagnon", "Version")` via
+  `C_Everywhere` and prints a localized upgrade warning to chat (immediately if
+  `IsLoggedIn()` is true, or once on `PLAYER_LOGIN`).
 * **Left-Click**: Checks `InCombatLockdown()`, requires an open non-cached
   `bank` or `guild` frame, and invokes `Addon.ConsolidateEngine:Start(frame)` to
   start consolidation.
