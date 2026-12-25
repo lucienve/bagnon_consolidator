@@ -208,6 +208,8 @@ the Bagnon Consolidator addon.
   updated `types.lua` and `tests/test_consolidator.lua` (Test 18), updated
   `README.md` and `docs/`, and prepared v1.2.4 patch release notes in
   `CHANGELOG.md`.
+- Synced embedded `libs/libItemMove` submodule to `871c40e` to update its Retail
+  TOC interface metadata.
 
 ## Release Workflow Guide
 
